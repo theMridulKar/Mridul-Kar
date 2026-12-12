@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Study: Restora POS — Multi-Tenant SaaS | Mridul Kar</title>
+  <meta name="description" content="How Restora POS, a multi-tenant SaaS for restaurants, was built on a single codebase with web and mobile apps." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07070a;
+      --bg-2: #0e0e14;
+      --card: #12121a;
+      --line: rgba(255,255,255,.08);
+      --text: #f4f4f7;
+      --muted: #8b8b99;
+      --lime: #d9ff38;
+      --orange: #ff7a1a;
+      --pink: #ff3d8b;
+      --grad: linear-gradient(120deg, var(--lime), var(--orange) 55%, var(--pink));
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: "Inter", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; overflow-x: hidden; }
+    a { color: var(--lime); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3 { line-height: 1.1; }
+    .display { font-family: "Archivo Black", sans-serif; letter-spacing: -.02em; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .gradient-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .container { width: min(860px, 92vw); margin: 0 auto; }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--lime); display: inline-flex; align-items: center; gap: .6rem; margin-bottom: 1rem;
+    }
+    .eyebrow::before { content: ""; width: 28px; height: 2px; background: var(--lime); }
+
+    nav.top {
+      position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px); background: rgba(7,7,10,.7);
+      border-bottom: 1px solid var(--line);
+    }
+    nav.top .container { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
+    nav.top a { color: var(--muted); font-size: .9rem; }
+    nav.top a:hover { color: var(--text); text-decoration: none; }
+
+    header.hero { padding: 90px 0 60px; }
+    header.hero h1 { font-size: clamp(2.6rem, 7vw, 5rem); margin-bottom: 1.5rem; }
+    header.hero .lede { font-size: clamp(1.1rem, 2vw, 1.3rem); color: var(--muted); max-width: 680px; }
+    .meta { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; }
+    .pill {
+      font-family: "JetBrains Mono", monospace; font-size: .78rem; padding: .4rem .85rem; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    }
+    .pill.lime { color: #000; background: var(--lime); border-color: var(--lime); }
+
+    .cover { border-radius: 28px; overflow: hidden; border: 1px solid var(--line); background: #000; margin-bottom: 80px; }
+    .cover img { width: 100%; height: auto; }
+
+    section.block { padding: 0 0 80px; }
+    section.block h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin-bottom: 1.4rem; }
+    section.block p { color: var(--muted); font-size: 1.05rem; margin-bottom: 1.1rem; }
+    section.block p strong { color: var(--text); }
+    .list { list-style: none; display: grid; gap: .7rem; margin: 1.2rem 0; }
+    .list li {
+      padding: .9rem 1.2rem; border-radius: 16px; background: var(--card); border: 1px solid var(--line);
+      color: var(--muted); position: relative; padding-left: 2.6rem;
+    }
+    .list li::before { content: "✦"; position: absolute; left: 1.1rem; color: var(--lime); }
+    .list li strong { color: var(--text); }
+
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin: 1.6rem 0; }
+    .card {
+      padding: 1.8rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line);
+    }
+    .card h3 { font-size: 1.3rem; margin-bottom: .6rem; }
+    .card .tag { font-family: "JetBrains Mono", monospace; font-size: .75rem; color: var(--orange); margin-bottom: .6rem; display: block; }
+    .card p { margin-bottom: 0; font-size: .97rem; }
+
+    .modules { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.2rem; }
+    .modules span {
+      padding: .5rem 1rem; border-radius: 999px; background: rgba(217,255,56,.08); border: 1px solid rgba(217,255,56,.25);
+      color: var(--lime); font-size: .9rem;
+    }
+
+    .stack { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+    .stack span { font-family: "JetBrains Mono", monospace; font-size: .8rem; padding: .35rem .7rem; border-radius: 6px; background: var(--card); border: 1px solid var(--line); }
+
+    .closing {
+      margin: 20px 0 100px; padding: clamp(2rem, 5vw, 3.5rem); border-radius: 32px; background: var(--grad); color: #000;
+    }
+    .closing h2 { color: #000; font-size: clamp(1.8rem, 4vw, 2.4rem); margin-bottom: 1rem; }
+    .closing p { color: rgba(0,0,0,.8); margin-bottom: 0; }
+
+    footer.site { padding: 2.5rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+    footer.site .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+
+    @media (max-width: 720px) {
+      .two { grid-template-columns: 1fr; }
+      header.hero { padding: 60px 0 40px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <div class="container">
+      <a href="index.html#projects">← Back to portfolio</a>
+      <a href="index.html#contact">Let's talk</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="eyebrow">Case study</span>
+      <h1 class="display">Restora POS: a <span class="gradient-text">multi-tenant SaaS</span> on one codebase.</h1>
+      <p class="lede">How I led the engineering team and built a true multi-tenant platform for restaurants and food-service businesses, covering web POS, mobile apps, strict tenant isolation, and real operational workloads.</p>
+      <div class="meta">
+        <span class="pill lime">Software Engineer &amp; Team Lead · Software Architecture</span>
+        <span class="pill">Laravel</span>
+        <span class="pill">CodeIgniter 3</span>
+        <span class="pill">MySQL</span>
+        <span class="pill">Redis</span>
+        <span class="pill">JWT Auth</span>
+        <span class="pill">REST API</span>
+        <span class="pill">AWS</span>
+      </div>
+      <p class="mono" style="color:var(--muted);font-size:.85rem;margin-top:1.5rem">Published January 30, 2026 · Mridul Kar</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="cover">
+      <img src="assets/projects/restora.jpg" alt="Restora POS dashboard preview" />
+    </div>
+  </div>
+
+  <div class="container">
+
+    <section class="block">
+      <h2>Introduction</h2>
+      <p>Building a real multi-tenant SaaS platform goes far beyond adding a <span class="mono">tenant_id</span> column or deploying the same application several times. It requires careful decisions around tenant isolation, scalability, security, and deployment strategy.</p>
+      <p>Restora POS is an enterprise-grade multi-tenant platform for restaurant and food-service businesses. It supports both web and mobile applications, and each customer runs as a completely independent business.</p>
+    </section>
+
+    <section class="block">
+      <h2>The tenant model</h2>
+      <p>Each tenant is a fully independent business with its own:</p>
+      <ul class="list">
+        <li><strong>Separate database</strong>, so no tenant's data sits beside another's</li>
+        <li><strong>Isolated data</strong> and <strong>independent access control</strong></li>
+      </ul>
+      <p>The platform ships as a single product. Tenants share the code while keeping strict isolation and security.</p>
+    </section>
+
+    <section class="block">
+      <h2>Architecture: single source, multi-database</h2>
+      <p>Restora POS follows a <strong>single source codebase with multiple databases per tenant</strong>. This gives:</p>
+      <ul class="list">
+        <li><strong>Strong tenant isolation</strong> at the data layer</li>
+        <li><strong>Secure data separation</strong> between businesses</li>
+        <li><strong>Independent scaling</strong> per tenant</li>
+        <li><strong>Database-per-tenant migration strategy</strong> for moving tenants onto dedicated databases</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>Tenant resolution</h2>
+      <p>Web and mobile identify the tenant differently, but both share the same core logic:</p>
+      <div class="two">
+        <div class="card">
+          <span class="tag">WEB</span>
+          <h3>Session-based</h3>
+          <p>The tenant context is resolved from the user's session.</p>
+        </div>
+        <div class="card">
+          <span class="tag">MOBILE</span>
+          <h3>Token-based</h3>
+          <p>The tenant context is carried in token-based authentication.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Web architecture and service separation</h2>
+      <p>To improve maintainability, performance and scalability, the web layer is split into two panels, each on its own server:</p>
+      <div class="two">
+        <div class="card">
+          <span class="tag">ADMIN PANEL · LARAVEL</span>
+          <h3>Platform operations</h3>
+          <p>Tenant management, system configuration, administrative operations, and reporting and monitoring.</p>
+        </div>
+        <div class="card">
+          <span class="tag">CLIENT PANEL · CODEIGNITER 3</span>
+          <h3>Daily tenant work</h3>
+          <p>Built on an existing system and tuned for daily per-tenant operations, high-traffic transactions and stable performance under load.</p>
+        </div>
+      </div>
+      <p>Both panels use the same tenant-specific databases, while maintaining strict tenant isolation at the application level.</p>
+    </section>
+
+    <section class="block">
+      <h2>Mobile apps and API</h2>
+      <p>Mobile is a core part of the platform, not an afterthought:</p>
+      <ul class="list">
+        <li>Mobile APIs run on a separate server and use the same tenant-specific databases</li>
+        <li>Token-based authentication keeps tenant access secure</li>
+      </ul>
+      <p>This separation gives performance isolation between web and mobile traffic, lets mobile services scale independently, and improves overall reliability.</p>
+      <p><strong>Outcome:</strong> a 40% improvement in API latency.</p>
+    </section>
+
+    <section class="block">
+      <h2>Team leadership &amp; execution</h2>
+      <p>Working as the Software Engineer &amp; Team Lead for a 4-developer team, I led system implementation, reviewed code, and aligned backend architecture across the Admin Panel, Client POS, and Mobile API streams. By enforcing clear API contracts and separating web and mobile servers, the team could ship features and scale services independently without disrupting live restaurant operations.</p>
+    </section>
+
+    <section class="block">
+      <h2>Biometric attendance integration</h2>
+      <p>Tenants that use ZKTeco biometric devices get attendance management built in. Device communication goes through <a href="https://github.com/kamshory/ZKLibrary" target="_blank" rel="noopener">ZKLibrary</a>. Attendance is processed per tenant, so employees' records from one business never overlap with another's, even when they use physical devices.</p>
+    </section>
+
+    <section class="block">
+      <h2>Core modules</h2>
+      <p>Every tenant gets the full set of modules. All of them operate inside tenant boundaries.</p>
+      <div class="modules">
+        <span>POS &amp; Sales</span>
+        <span>Biometric Attendance</span>
+        <span>Accounting &amp; Finance</span>
+        <span>Inventory &amp; Stock</span>
+        <span>Recipes &amp; Raw Materials</span>
+        <span>HRMS (Leave, Payroll, Employees)</span>
+        <span>Call Center &amp; Orders</span>
+        <span>Catering Service</span>
+        <span>Waiter &amp; POS Mobile App</span>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Security, performance and scalability</h2>
+      <ul class="list">
+        <li><strong>Tenant-aware authentication:</strong> session-based for web, token-based for mobile</li>
+        <li><strong>Role-based access control (RBAC)</strong> per tenant</li>
+        <li><strong>Optimized queries</strong> for high-volume transactions</li>
+        <li><strong>Scalable infrastructure</strong> suited to long-term SaaS growth</li>
+        <li><strong>Clean, maintainable architecture</strong> that is ready for future expansion</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>Tech stack</h2>
+      <div class="stack">
+        <span>Laravel (Admin Panel)</span>
+        <span>CodeIgniter 3 (Client Panel)</span>
+        <span>PHP</span>
+        <span>MySQL</span>
+        <span>REST API</span>
+        <span>Linux Server</span>
+        <span>AWS (EC2, S3)</span>
+        <span>ZKLibrary (Biometric)</span>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="container">
+    <div class="closing">
+      <h2 class="display">Final thoughts</h2>
+      <p>Restora POS shows how a true multi-tenant SaaS can be built on a single codebase while keeping strict data isolation, scalable architecture and real operational reliability. The project is tenant-first by design. It avoids common pseudo-SaaS shortcuts and stays maintainable over the long term.</p>
+    </div>
+  </div>
+
+  <footer class="site">
+    <div class="container">
+      <span>© Mridul Kar</span>
+      <a href="index.html#projects">← Back to portfolio</a>
+    </div>
+  </footer>
+</body>
+</html>

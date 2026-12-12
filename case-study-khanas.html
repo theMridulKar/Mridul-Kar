@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Study: Khanas Restaurant App — 16 Live Outlets | Mridul Kar</title>
+  <meta name="description" content="How I took the Khanas Restaurant App from requirements to 16 live outlets: offline-first branches, inventory, recipe costing and consolidated profit reporting." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07070a;
+      --bg-2: #0e0e14;
+      --card: #12121a;
+      --line: rgba(255,255,255,.08);
+      --text: #f4f4f7;
+      --muted: #8b8b99;
+      --lime: #d9ff38;
+      --orange: #ff7a1a;
+      --pink: #ff3d8b;
+      --grad: linear-gradient(120deg, var(--lime), var(--orange) 55%, var(--pink));
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: "Inter", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; overflow-x: hidden; }
+    a { color: var(--lime); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3 { line-height: 1.1; }
+    .display { font-family: "Archivo Black", sans-serif; letter-spacing: -.02em; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .gradient-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .container { width: min(860px, 92vw); margin: 0 auto; }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--lime); display: inline-flex; align-items: center; gap: .6rem; margin-bottom: 1rem;
+    }
+    .eyebrow::before { content: ""; width: 28px; height: 2px; background: var(--lime); }
+
+    nav.top {
+      position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px); background: rgba(7,7,10,.7);
+      border-bottom: 1px solid var(--line);
+    }
+    nav.top .container { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
+    nav.top a { color: var(--muted); font-size: .9rem; }
+    nav.top a:hover { color: var(--text); text-decoration: none; }
+
+    header.hero { padding: 90px 0 60px; }
+    header.hero h1 { font-size: clamp(2.6rem, 7vw, 5rem); margin-bottom: 1.5rem; }
+    header.hero .lede { font-size: clamp(1.1rem, 2vw, 1.3rem); color: var(--muted); max-width: 680px; }
+    .meta { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; }
+    .pill {
+      font-family: "JetBrains Mono", monospace; font-size: .78rem; padding: .4rem .85rem; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    }
+    .pill.lime { color: #000; background: var(--lime); border-color: var(--lime); }
+
+    .cover { border-radius: 28px; overflow: hidden; border: 1px solid var(--line); background: #000; margin-bottom: 80px; }
+    .cover img { width: 100%; height: auto; }
+
+    section.block { padding: 0 0 80px; }
+    section.block h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin-bottom: 1.4rem; }
+    section.block h3 { font-size: 1.2rem; margin: 1.6rem 0 .6rem; }
+    section.block p { color: var(--muted); font-size: 1.05rem; margin-bottom: 1.1rem; }
+    section.block p strong { color: var(--text); }
+    .list { list-style: none; display: grid; gap: .7rem; margin: 1.2rem 0; }
+    .list li {
+      padding: .9rem 1.2rem; border-radius: 16px; background: var(--card); border: 1px solid var(--line);
+      color: var(--muted); position: relative; padding-left: 2.6rem;
+    }
+    .list li::before { content: "✦"; position: absolute; left: 1.1rem; color: var(--lime); }
+    .list li strong { color: var(--text); }
+
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin: 1.6rem 0; }
+    .card { padding: 1.8rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); }
+    .card h3 { font-size: 1.3rem; margin: 0 0 .6rem; }
+    .card .tag { font-family: "JetBrains Mono", monospace; font-size: .75rem; color: var(--orange); margin-bottom: .6rem; display: block; }
+    .card p { margin-bottom: 0; font-size: .97rem; }
+
+    .stack { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+    .stack span { font-family: "JetBrains Mono", monospace; font-size: .8rem; padding: .35rem .7rem; border-radius: 6px; background: var(--card); border: 1px solid var(--line); }
+
+    .closing {
+      margin: 20px 0 100px; padding: clamp(2rem, 5vw, 3.5rem); border-radius: 32px; background: var(--grad); color: #000;
+    }
+    .closing h2 { color: #000; font-size: clamp(1.8rem, 4vw, 2.4rem); margin-bottom: 1rem; }
+    .closing p { color: rgba(0,0,0,.8); margin-bottom: 0; }
+
+    footer.site { padding: 2.5rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+    footer.site .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+
+    @media (max-width: 720px) {
+      .two { grid-template-columns: 1fr; }
+      header.hero { padding: 60px 0 40px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <div class="container">
+      <a href="index.html#projects">← Back to portfolio</a>
+      <a href="index.html#contact">Let's talk</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="eyebrow">Case study</span>
+      <h1 class="display">Khanas Restaurant App: <span class="gradient-text">from idea to 16 live outlets.</span></h1>
+      <p class="lede">A full product journey—from stakeholder discovery and offline-first architecture to 16-branch rollout, staff training, and ongoing support.</p>
+      <div class="meta">
+        <span class="pill lime">Product ownership · Technical Leadership</span>
+        <span class="pill">Laravel</span>
+        <span class="pill">PHP</span>
+        <span class="pill">MySQL</span>
+        <span class="pill">REST API</span>
+      </div>
+      <p class="mono" style="color:var(--muted);font-size:.85rem;margin-top:1.5rem">Published January 30, 2026 · Mridul Kar</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="cover">
+      <img src="assets/projects/khanas-live.jpg" alt="Khanas Restaurant POS System live at a Shyamoli outlet" />
+    </div>
+  </div>
+
+  <div class="container">
+
+    <section class="block">
+      <h2>Project overview</h2>
+      <p>I worked on the Khanas Restaurant App, focused on running day-to-day operations across 16 outlets where unreliable connectivity was a reality. The goal: keep branch terminals fast offline, while syncing reliably to headquarters once online, giving management full visibility and control.</p>
+    </section>
+
+    <section class="block">
+      <h2>End-to-end ownership &amp; delivery</h2>
+      <ul class="list">
+        <li>Stakeholder discovery, requirement analysis, and operational workflow mapping</li>
+        <li>System architecture, feature planning, and full-stack development &amp; optimization</li>
+        <li>Presentation to leadership and operations, branch-by-branch rollout, and staff training</li>
+        <li>Ongoing monitoring, troubleshooting, and continuous improvement across live outlets</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>Core modules &amp; offline sync</h2>
+      <ul class="list">
+        <li><strong>Multi-branch operations (16 outlets):</strong> Centralized control, branch-level execution, and consolidated head-office reporting</li>
+        <li><strong>Offline-first data sync:</strong> Local resilience during network drops, queued offline transactions, safe batch sync on reconnection, and idempotent, conflict-safe handling for orders, inventory, and sales</li>
+        <li><strong>Inventory &amp; recipe costing:</strong> Ingredient-level stock tracking, per-order recipe deduction, and accurate food-cost &amp; profit visibility</li>
+        <li><strong>Reports &amp; profit analysis:</strong> Sales, expense, inventory, and consolidated profit reporting for management decisions</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>Beyond development: real-world challenges</h2>
+      <p>This project needed much more than writing code:</p>
+      <div class="two">
+        <div class="card">
+          <span class="tag">PROCESS</span>
+          <h3>Operations into software</h3>
+          <p>Translating real operational workflows into software that people can use.</p>
+        </div>
+        <div class="card">
+          <span class="tag">ARCHITECTURE</span>
+          <h3>Offline-first design</h3>
+          <p>An architecture suited to restaurant environments with unreliable connectivity.</p>
+        </div>
+        <div class="card">
+          <span class="tag">DATA</span>
+          <h3>Consistency at scale</h3>
+          <p>Keeping data consistent across 16 branches that each operate independently.</p>
+        </div>
+        <div class="card">
+          <span class="tag">PEOPLE</span>
+          <h3>Non-technical users</h3>
+          <p>Supporting staff through training, hands-on guidance and continuous feedback.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Tech stack</h2>
+      <div class="stack">
+        <span>Laravel</span>
+        <span>PHP</span>
+        <span>MySQL</span>
+        <span>REST API</span>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="container">
+    <div class="closing">
+      <h2 class="display">Key takeaway</h2>
+      <p>Reinforces product ownership from kitchen and branch realities to accurate multi-branch profit reporting—building software around real business workflows, not just code.</p>
+    </div>
+  </div>
+
+  <footer class="site">
+    <div class="container">
+      <span>© Mridul Kar</span>
+      <a href="index.html#projects">← Back to portfolio</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Study: Enterprise HRMS Platform | Mridul Kar</title>
+  <meta name="description" content="How I extended an enterprise HRMS platform with leave, attendance, requisition and payroll customisations, plus company website improvements." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07070a;
+      --bg-2: #0e0e14;
+      --card: #12121a;
+      --line: rgba(255,255,255,.08);
+      --text: #f4f4f7;
+      --muted: #8b8b99;
+      --lime: #d9ff38;
+      --orange: #ff7a1a;
+      --pink: #ff3d8b;
+      --grad: linear-gradient(120deg, var(--lime), var(--orange) 55%, var(--pink));
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: "Inter", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; overflow-x: hidden; }
+    a { color: var(--lime); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3 { line-height: 1.1; }
+    .display { font-family: "Archivo Black", sans-serif; letter-spacing: -.02em; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .gradient-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .container { width: min(860px, 92vw); margin: 0 auto; }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--lime); display: inline-flex; align-items: center; gap: .6rem; margin-bottom: 1rem;
+    }
+    .eyebrow::before { content: ""; width: 28px; height: 2px; background: var(--lime); }
+
+    nav.top {
+      position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px); background: rgba(7,7,10,.7);
+      border-bottom: 1px solid var(--line);
+    }
+    nav.top .container { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
+    nav.top a { color: var(--muted); font-size: .9rem; }
+    nav.top a:hover { color: var(--text); text-decoration: none; }
+
+    header.hero { padding: 90px 0 60px; }
+    header.hero h1 { font-size: clamp(2.6rem, 7vw, 5rem); margin-bottom: 1.5rem; }
+    header.hero .lede { font-size: clamp(1.1rem, 2vw, 1.3rem); color: var(--muted); max-width: 680px; }
+    .meta { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; }
+    .pill {
+      font-family: "JetBrains Mono", monospace; font-size: .78rem; padding: .4rem .85rem; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    }
+    .pill.lime { color: #000; background: var(--lime); border-color: var(--lime); }
+
+    .cover { border-radius: 28px; overflow: hidden; border: 1px solid var(--line); background: #000; margin-bottom: 80px; }
+    .cover img { width: 100%; height: auto; }
+
+    section.block { padding: 0 0 80px; }
+    section.block h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin-bottom: 1.4rem; }
+    section.block h3 { font-size: 1.2rem; margin: 1.6rem 0 .6rem; }
+    section.block p { color: var(--muted); font-size: 1.05rem; margin-bottom: 1.1rem; }
+    section.block p strong { color: var(--text); }
+    .list { list-style: none; display: grid; gap: .7rem; margin: 1.2rem 0; }
+    .list li {
+      padding: .9rem 1.2rem; border-radius: 16px; background: var(--card); border: 1px solid var(--line);
+      color: var(--muted); position: relative; padding-left: 2.6rem;
+    }
+    .list li::before { content: "✦"; position: absolute; left: 1.1rem; color: var(--lime); }
+    .list li strong { color: var(--text); }
+
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin: 1.6rem 0; }
+    .card { padding: 1.8rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); }
+    .card h3 { font-size: 1.3rem; margin: 0 0 .6rem; }
+    .card .tag { font-family: "JetBrains Mono", monospace; font-size: .75rem; color: var(--orange); margin-bottom: .6rem; display: block; }
+    .card p { margin-bottom: 0; font-size: .97rem; }
+
+    .stack { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+    .stack span { font-family: "JetBrains Mono", monospace; font-size: .8rem; padding: .35rem .7rem; border-radius: 6px; background: var(--card); border: 1px solid var(--line); }
+
+    .closing {
+      margin: 20px 0 100px; padding: clamp(2rem, 5vw, 3.5rem); border-radius: 32px; background: var(--grad); color: #000;
+    }
+    .closing h2 { color: #000; font-size: clamp(1.8rem, 4vw, 2.4rem); margin-bottom: 1rem; }
+    .closing p { color: rgba(0,0,0,.8); margin-bottom: 0; }
+
+    footer.site { padding: 2.5rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+    footer.site .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+
+    @media (max-width: 720px) {
+      .two { grid-template-columns: 1fr; }
+      header.hero { padding: 60px 0 40px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <div class="container">
+      <a href="index.html#projects">← Back to portfolio</a>
+      <a href="index.html#contact">Let's talk</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="eyebrow">Case study</span>
+      <h1 class="display">Enterprise HRMS: <span class="gradient-text">extending a live system</span> without breaking it.</h1>
+      <p class="lede">How I customized an existing enterprise HRMS for JCX Developments Ltd. The work covered leave, attendance, requisitions and payroll, plus improvements to the company website.</p>
+      <div class="meta">
+        <span class="pill lime">Software Developer · Software Architecture</span>
+        <span class="pill">Laravel</span>
+        <span class="pill">PHP</span>
+        <span class="pill">MySQL</span>
+        <span class="pill">REST API</span>
+      </div>
+      <p class="mono" style="color:var(--muted);font-size:.85rem;margin-top:1.5rem">Published January 30, 2026 · Mridul Kar</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="cover">
+      <img src="assets/projects/hrms.png" alt="Enterprise HRMS platform preview" />
+    </div>
+  </div>
+
+  <div class="container">
+
+    <section class="block">
+      <h2>Overview</h2>
+      <p>I worked on enhancing and customizing an enterprise HRMS platform, along with changes to the company website for <strong>JCX Developments Ltd</strong>. My role was to extend existing systems, add new features and improve overall functionality and performance.</p>
+    </section>
+
+    <section class="block">
+      <h2>Company website</h2>
+      <ul class="list">
+        <li>Modified and improved both frontend and backend components</li>
+        <li>Enhanced performance, structure and maintainability</li>
+        <li>Implemented new business-driven features based on updated requirements</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>HRMS: extension and customization</h2>
+      <p>The HRMS already existed, so rather than building from scratch I first studied the existing logic, business rules and data flow. Then I customized the system to support new operational needs.</p>
+
+      <h3>Leave management</h3>
+      <ul class="list">
+        <li>Implemented policy-based leave handling</li>
+        <li>Customized approval workflows based on roles and company rules</li>
+        <li>Ensured accurate leave calculation and validation across payroll and attendance</li>
+      </ul>
+
+      <h3>Attendance management</h3>
+      <ul class="list">
+        <li>Internal (office) attendance tracking</li>
+        <li><strong>GPS-based</strong> attendance for outside work, validated by longitude and latitude to capture accurate employee location</li>
+        <li>Attendance data integrated with salary and leave calculations</li>
+      </ul>
+
+      <h3>Requisition management</h3>
+      <ul class="list">
+        <li>Structured internal requisition handling</li>
+        <li>Approval flows, status tracking and role-based access</li>
+      </ul>
+
+      <h3>Payroll and salary</h3>
+      <ul class="list">
+        <li>Implemented and customized salary calculation logic</li>
+        <li>Integrated attendance, leave policies and business rules into payroll processing</li>
+        <li>Ensured accuracy and consistency across monthly salary runs</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>APIs and system-level improvements</h2>
+      <ul class="list">
+        <li>Developed and enhanced <strong>REST APIs</strong> for mobile app integration</li>
+        <li>Improved backend security and access control</li>
+        <li>Optimized database queries and backend logic for high-usage modules</li>
+        <li>Focused on scalability and performance under real usage</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>Behind-the-scenes engineering</h2>
+      <p>A large part of the work was not visible in the UI but was critical to reliability:</p>
+      <ul class="list">
+        <li>Analyzing legacy logic and business rules before extending core features</li>
+        <li>Handling edge cases in payroll, leave conflicts and attendance validation</li>
+        <li>Keeping data consistent across HR, attendance and salary modules</li>
+        <li>Making sure new features did not break existing workflows in live systems</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>My responsibilities</h2>
+      <div class="two">
+        <div class="card">
+          <span class="tag">ANALYSIS</span>
+          <h3>Legacy to changes</h3>
+          <p>Studied the existing code, business rules and data flow, then turned business needs into technical changes.</p>
+        </div>
+        <div class="card">
+          <span class="tag">DELIVERY</span>
+          <h3>Safe change on live systems</h3>
+          <p>Extending the existing architecture without disrupting live operations, while keeping the code clean, scalable and easy to maintain.</p>
+        </div>
+        <div class="card">
+          <span class="tag">IMPLEMENTATION</span>
+          <h3>Features built end to end</h3>
+          <p>Built and integrated new features across the HRMS backend, APIs and company website.</p>
+        </div>
+        <div class="card">
+          <span class="tag">QUALITY</span>
+          <h3>Performance and stability</h3>
+          <p>Continuously improving system performance and stability.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Tech stack</h2>
+      <div class="stack">
+        <span>Laravel</span>
+        <span>PHP</span>
+        <span>MySQL</span>
+        <span>REST API</span>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="container">
+    <div class="closing">
+      <h2 class="display">Takeaway</h2>
+      <p>Extending a live enterprise system is less about writing new code and more about understanding what already exists. Most of the work was analyzing business rules, handling edge cases and making sure each change fit into the existing flow without breaking it.</p>
+    </div>
+  </div>
+
+  <footer class="site">
+    <div class="container">
+      <span>© Mridul Kar</span>
+      <a href="index.html#projects">← Back to portfolio</a>
+    </div>
+  </footer>
+</body>
+</html>
